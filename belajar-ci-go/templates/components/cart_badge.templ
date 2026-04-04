@@ -1,0 +1,9 @@
+package components
+
+import "fmt"
+
+templ CartBadge(count int64) {
+	if count > 0 {
+		<span class="badge bg-danger rounded-pill">{ fmt.Sprint(count) }</span>
+	}
+}

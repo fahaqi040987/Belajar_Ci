@@ -1,0 +1,4 @@
+DELETE FROM menu;
+DELETE FROM users;
+DELETE FROM kategori;
+DELETE FROM level;

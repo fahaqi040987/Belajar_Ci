@@ -1,0 +1,51 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ CategoryListPage(categories []generated.Kategori, username string, csrfToken string, flash string) {
+	@layout.AdminLayout("Data Kategori", username, csrfToken) {
+		@components.FlashMessage(flash)
+		<a href="/admin/kategori/tambah" class="btn btn-primary mb-3">
+			<i class="fas fa-plus"></i> Tambah Kategori
+		</a>
+		<div class="table-responsive">
+			<table class="table table-bordered table-striped">
+				<thead class="table-dark">
+					<tr>
+						<th>No</th>
+						<th>Nama Kategori</th>
+						<th>Aksi</th>
+					</tr>
+				</thead>
+				<tbody>
+					for i, c := range categories {
+						<tr>
+							<td>{ fmt.Sprint(i + 1) }</td>
+							<td>{ c.NamaKategori }</td>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/admin/kategori/edit/%d", c.IDKategori)) } class="btn btn-warning btn-sm">
+									<i class="fas fa-edit"></i>
+								</a>
+								<button
+									class="btn btn-danger btn-sm"
+									hx-delete={ fmt.Sprintf("/admin/kategori/%d", c.IDKategori) }
+									hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+									hx-confirm="Yakin mau didelete?"
+									hx-target="closest tr"
+									hx-swap="delete"
+								>
+									<i class="fas fa-trash"></i>
+								</button>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}

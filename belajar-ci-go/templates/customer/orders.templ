@@ -1,0 +1,71 @@
+package customer
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ OrdersPage(orders []generated.ListOrdersByCustomerRow, customerName string, cartCount int64, csrfToken string) {
+	@layout.CustomerLayout("Pesanan Saya", customerName, cartCount, csrfToken) {
+		if len(orders) == 0 {
+			<div class="text-center py-5">
+				<i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+				<h5 class="text-muted">Belum ada pesanan</h5>
+				<a href="/search" class="btn btn-primary mt-3">Mulai Belanja</a>
+			</div>
+		} else {
+			<div class="table-responsive">
+				<table class="table table-hover">
+					<thead class="table-light">
+						<tr>
+							<th>Kode Pesanan</th>
+							<th>Total</th>
+							<th>Status</th>
+							<th>Tanggal</th>
+							<th>Aksi</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, o := range orders {
+							<tr>
+								<td><strong>{ o.OrderCode }</strong></td>
+								<td>{ fmt.Sprintf("Rp %d", o.Total) }</td>
+								<td>
+									@orderStatusBadge(o.Status)
+								</td>
+								<td>{ o.CreatedAt.Format("02 Jan 2006 15:04") }</td>
+								<td>
+									<a href={ templ.SafeURL(fmt.Sprintf("/dashboard/orders/%d", o.ID)) } class="btn btn-outline-primary btn-sm">
+										<i class="fas fa-eye"></i> Detail
+									</a>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	}
+}
+
+templ orderStatusBadge(status generated.OrdersStatus) {
+	switch status {
+		case generated.OrdersStatusPendingPayment:
+			<span class="badge bg-warning text-dark">Menunggu Pembayaran</span>
+		case generated.OrdersStatusPaid:
+			<span class="badge bg-info">Dibayar</span>
+		case generated.OrdersStatusProcessing:
+			<span class="badge bg-primary">Diproses</span>
+		case generated.OrdersStatusShipped:
+			<span class="badge bg-info">Dikirim</span>
+		case generated.OrdersStatusDelivered:
+			<span class="badge bg-success">Selesai</span>
+		case generated.OrdersStatusCancelled:
+			<span class="badge bg-danger">Dibatalkan</span>
+		case generated.OrdersStatusRefunded:
+			<span class="badge bg-secondary">Refund</span>
+		default:
+			<span class="badge bg-secondary">{ string(status) }</span>
+	}
+}

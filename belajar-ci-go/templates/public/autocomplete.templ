@@ -1,0 +1,11 @@
+package public
+
+import (
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+)
+
+templ AutocompleteFragment(results []generated.SearchAutocompleteRow) {
+	for _, r := range results {
+		<a href={ templ.SafeURL("/produk/" + r.Slug) } class="dropdown-item">{ r.NamaProduk }</a>
+	}
+}

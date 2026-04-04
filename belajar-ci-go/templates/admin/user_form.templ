@@ -1,0 +1,60 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ UserFormPage(title string, action string, user *generated.User, levels []generated.Level, username string, csrfToken string) {
+	@layout.AdminLayout(title, username, csrfToken) {
+		<div class="row">
+			<div class="col-md-6">
+				<div class="card">
+					<div class="card-body">
+						<form method="POST" action={ templ.SafeURL(action) }>
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-3">
+								<label class="form-label">Username</label>
+								if user != nil {
+									<input type="text" name="username" class="form-control" value={ user.Username } required/>
+								} else {
+									<input type="text" name="username" class="form-control" required/>
+								}
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Password</label>
+								if user != nil {
+									<input type="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin ubah"/>
+								} else {
+									<input type="password" name="password" class="form-control" required/>
+								}
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Level</label>
+								<select name="id_level" class="form-select" required>
+									<option value="">-- Pilih Level --</option>
+									for _, l := range levels {
+										if user != nil && user.IDLevel == l.IDLevel {
+											<option value={ fmt.Sprint(l.IDLevel) } selected>{ l.NamaLevel }</option>
+										} else {
+											<option value={ fmt.Sprint(l.IDLevel) }>{ l.NamaLevel }</option>
+										}
+									}
+								</select>
+							</div>
+							<button type="submit" class="btn btn-primary">
+								if user != nil {
+									<i class="fas fa-save"></i> Update
+								} else {
+									<i class="fas fa-plus"></i> Simpan
+								}
+							</button>
+							<a href="/admin/user" class="btn btn-secondary">Batal</a>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

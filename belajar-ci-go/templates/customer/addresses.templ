@@ -1,0 +1,121 @@
+package customer
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ AddressesPage(addresses []generated.Address, customerName string, cartCount int64, csrfToken string, flash string) {
+	@layout.CustomerLayout("Alamat Saya", customerName, cartCount, csrfToken) {
+		@components.FlashMessage(flash)
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h5 class="mb-0">Daftar Alamat</h5>
+			<button class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#addAddressForm">
+				<i class="fas fa-plus"></i> Tambah Alamat
+			</button>
+		</div>
+		<!-- Add Address Form (collapsed) -->
+		<div class="collapse mb-4" id="addAddressForm">
+			<div class="card">
+				<div class="card-body">
+					<form method="POST" action="/dashboard/addresses">
+						<input type="hidden" name="_csrf" value={ csrfToken }/>
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label class="form-label">Label (e.g. Rumah, Kantor)</label>
+								<input type="text" name="label" class="form-control" required/>
+							</div>
+							<div class="col-md-6 mb-3">
+								<label class="form-label">Nama Penerima</label>
+								<input type="text" name="penerima" class="form-control" required/>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label class="form-label">Nomor Telepon</label>
+								<input type="text" name="phone" class="form-control" required/>
+							</div>
+							<div class="col-md-6 mb-3">
+								<label class="form-label">Provinsi</label>
+								<input type="text" name="provinsi" class="form-control" required/>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-4 mb-3">
+								<label class="form-label">Kota</label>
+								<input type="text" name="kota" class="form-control" required/>
+							</div>
+							<div class="col-md-4 mb-3">
+								<label class="form-label">Kecamatan</label>
+								<input type="text" name="kecamatan" class="form-control" required/>
+							</div>
+							<div class="col-md-4 mb-3">
+								<label class="form-label">Kode Pos</label>
+								<input type="text" name="kode_pos" class="form-control" required/>
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label">Alamat Lengkap</label>
+							<textarea name="alamat_lengkap" class="form-control" rows="2" required></textarea>
+						</div>
+						<div class="form-check mb-3">
+							<input class="form-check-input" type="checkbox" name="is_default" value="1" id="is_default"/>
+							<label class="form-check-label" for="is_default">Jadikan alamat utama</label>
+						</div>
+						<button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Alamat</button>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- Address List -->
+		if len(addresses) == 0 {
+			<div class="text-center py-5">
+				<i class="fas fa-map-marker-alt fa-4x text-muted mb-3"></i>
+				<p class="text-muted">Belum ada alamat tersimpan.</p>
+			</div>
+		} else {
+			<div class="row">
+				for _, addr := range addresses {
+					<div class="col-md-6 mb-3">
+						<div class={ "card h-100", templ.KV("border-primary", addr.IsDefault) }>
+							<div class="card-body">
+								<div class="d-flex justify-content-between">
+									<h6 class="card-title">
+										{ addr.Label }
+										if addr.IsDefault {
+											<span class="badge bg-primary ms-1">Utama</span>
+										}
+									</h6>
+								</div>
+								<p class="mb-1"><strong>{ addr.Penerima }</strong> ({ addr.Phone })</p>
+								<p class="mb-1 text-muted small">{ addr.AlamatLengkap }</p>
+								<p class="mb-2 text-muted small">{ addr.Kecamatan }, { addr.Kota }, { addr.Provinsi } { addr.KodePos }</p>
+								<div class="d-flex gap-2">
+									if !addr.IsDefault {
+										<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/dashboard/addresses/%d/default", addr.ID)) }>
+											<input type="hidden" name="_csrf" value={ csrfToken }/>
+											<button type="submit" class="btn btn-outline-primary btn-sm">
+												<i class="fas fa-check"></i> Jadikan Utama
+											</button>
+										</form>
+									}
+									<button
+										class="btn btn-outline-danger btn-sm"
+										hx-delete={ fmt.Sprintf("/dashboard/addresses/%d", addr.ID) }
+										hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+										hx-confirm="Hapus alamat ini?"
+										hx-target="body"
+									>
+										<i class="fas fa-trash"></i> Hapus
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				}
+			</div>
+		}
+	}
+}

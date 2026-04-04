@@ -1,0 +1,105 @@
+package public
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ CartPage(items []generated.GetCartItemsRow, customerName string, cartCount int64, csrfToken string, flash string) {
+	@layout.PublicLayout("Keranjang Belanja", customerName, cartCount) {
+		<h3 class="mt-4 mb-3"><i class="fas fa-shopping-cart"></i> Keranjang Belanja</h3>
+		@components.FlashMessage(flash)
+		if len(items) == 0 {
+			<div class="text-center py-5">
+				<i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+				<h5 class="text-muted">Keranjang kosong</h5>
+				<a href="/search" class="btn btn-primary mt-3">Mulai Belanja</a>
+			</div>
+		} else {
+			<div class="row">
+				<div class="col-md-8">
+					<div class="table-responsive">
+						<table class="table align-middle">
+							<thead class="table-light">
+								<tr>
+									<th>Produk</th>
+									<th>Harga</th>
+									<th style="width:120px">Jumlah</th>
+									<th>Subtotal</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody>
+								for _, item := range items {
+									<tr id={ fmt.Sprintf("cart-item-%d", item.ID) }>
+										<td>
+											<div class="d-flex align-items-center">
+												if item.Gambar.Valid && item.Gambar.String != "" {
+													<img src={ "/static/upload/" + item.Gambar.String } alt={ item.NamaProduk } style="width:60px;height:60px;object-fit:cover" class="me-2 rounded"/>
+												}
+												<a href={ templ.SafeURL("/product/" + item.Slug) } class="text-decoration-none">{ item.NamaProduk }</a>
+											</div>
+										</td>
+										<td>{ fmt.Sprintf("Rp %d", item.Harga) }</td>
+										<td>
+											<input
+												type="number"
+												value={ fmt.Sprint(item.Qty) }
+												min="1"
+												max={ fmt.Sprint(item.Stok) }
+												class="form-control form-control-sm"
+												hx-put="/cart/update"
+												hx-trigger="change"
+												hx-target="body"
+												hx-vals={ fmt.Sprintf(`{"id": %d, "qty": ""}`, item.ID) }
+												hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+												name="qty"
+											/>
+										</td>
+										<td class="fw-bold">{ fmt.Sprintf("Rp %d", item.Harga * item.Qty) }</td>
+										<td>
+											<button
+												class="btn btn-outline-danger btn-sm"
+												hx-delete={ fmt.Sprintf("/cart/%d", item.ID) }
+												hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+												hx-target="body"
+												hx-confirm="Hapus item ini?"
+											>
+												<i class="fas fa-trash"></i>
+											</button>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="card">
+						<div class="card-body">
+							<h5 class="card-title">Ringkasan</h5>
+							<hr/>
+							<div class="d-flex justify-content-between mb-2">
+								<span>Total ({ fmt.Sprint(len(items)) } item)</span>
+								<strong>{ fmt.Sprintf("Rp %d", cartTotal(items)) }</strong>
+							</div>
+							<a href="/checkout" class="btn btn-primary w-100 mt-3">
+								<i class="fas fa-credit-card"></i> Checkout
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	}
+}
+
+func cartTotal(items []generated.GetCartItemsRow) int32 {
+	var total int32
+	for _, item := range items {
+		total += item.Harga * item.Qty
+	}
+	return total
+}

@@ -1,0 +1,42 @@
+package admin
+
+import "github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+
+templ LoginPage(csrfToken string, errorMsg string) {
+	<!DOCTYPE html>
+	<html lang="id">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>Login - Admin Panel</title>
+		<link href="/static/css/bootstrap.min.css" rel="stylesheet"/>
+		<link href="/static/css/style.css" rel="stylesheet"/>
+	</head>
+	<body class="bg-light">
+		<div class="container">
+			<div class="row justify-content-center mt-5">
+				<div class="col-md-4">
+					<div class="card shadow">
+						<div class="card-body">
+							<h4 class="card-title text-center mb-4">Admin Login</h4>
+							@components.FlashError(errorMsg)
+							<form method="POST" action="/admin/login">
+								<input type="hidden" name="_csrf" value={ csrfToken }/>
+								<div class="mb-3">
+									<label for="username" class="form-label">Username</label>
+									<input type="text" class="form-control" id="username" name="username" required autofocus/>
+								</div>
+								<div class="mb-3">
+									<label for="password" class="form-label">Password</label>
+									<input type="password" class="form-control" id="password" name="password" required/>
+								</div>
+								<button type="submit" class="btn btn-primary w-100">Login</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+	</html>
+}

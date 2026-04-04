@@ -1,0 +1,55 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ UserListPage(users []generated.ListUsersRow, username string, csrfToken string, flash string) {
+	@layout.AdminLayout("Data User", username, csrfToken) {
+		@components.FlashMessage(flash)
+		<a href="/admin/user/tambah" class="btn btn-primary mb-3">
+			<i class="fas fa-plus"></i> Tambah User
+		</a>
+		<div class="table-responsive">
+			<table class="table table-bordered table-striped">
+				<thead class="table-dark">
+					<tr>
+						<th>No</th>
+						<th>Username</th>
+						<th>Level</th>
+						<th>Tanggal Buat</th>
+						<th>Aksi</th>
+					</tr>
+				</thead>
+				<tbody>
+					for i, u := range users {
+						<tr>
+							<td>{ fmt.Sprint(i + 1) }</td>
+							<td>{ u.Username }</td>
+							<td>{ u.NamaLevel.String }</td>
+							<td>{ u.TanggalBuat.Format("2006-01-02 15:04") }</td>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/admin/user/edit/%d", u.ID)) } class="btn btn-warning btn-sm">
+									<i class="fas fa-edit"></i>
+								</a>
+								<button
+									class="btn btn-danger btn-sm"
+									hx-delete={ fmt.Sprintf("/admin/user/%d", u.ID) }
+									hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+									hx-confirm="Yakin mau didelete?"
+									hx-target="closest tr"
+									hx-swap="delete"
+								>
+									<i class="fas fa-trash"></i>
+								</button>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}

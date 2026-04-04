@@ -1,0 +1,77 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ ProductListPage(products []generated.ListProductsRow, username string, csrfToken string, flash string) {
+	@layout.AdminLayout("Data Produk", username, csrfToken) {
+		@components.FlashMessage(flash)
+		<a href="/admin/produk/tambah" class="btn btn-primary mb-3">
+			<i class="fas fa-plus"></i> Tambah Produk
+		</a>
+		<div class="table-responsive">
+			<table class="table table-bordered table-striped">
+				<thead class="table-dark">
+					<tr>
+						<th>No</th>
+						<th>Gambar</th>
+						<th>Kategori</th>
+						<th>Nama Produk</th>
+						<th>Kode</th>
+						<th>Harga</th>
+						<th>Stok</th>
+						<th>Terjual</th>
+						<th>Warna</th>
+						<th>Material</th>
+						<th>Aksi</th>
+					</tr>
+				</thead>
+				<tbody>
+					for i, p := range products {
+						<tr>
+							<td>{ fmt.Sprint(i + 1) }</td>
+							<td>
+								if p.Gambar.Valid && p.Gambar.String != "" {
+									<img src={ "/static/upload/" + p.Gambar.String } class="thumbnail" alt="product"/>
+								}
+							</td>
+							<td>{ p.NamaKategori.String }</td>
+							<td>{ p.NamaProduk }</td>
+							<td>{ p.Kode }</td>
+							<td>{ fmt.Sprintf("Rp %d", p.Harga) }</td>
+							<td>
+								if p.Stok <= 5 {
+									<span class="text-danger fw-bold">{ fmt.Sprint(p.Stok) }</span>
+								} else {
+									{ fmt.Sprint(p.Stok) }
+								}
+							</td>
+							<td>{ fmt.Sprint(p.SoldCount) }</td>
+							<td>{ p.Warna }</td>
+							<td>{ p.Material }</td>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/admin/produk/edit/%d", p.IDProduk)) } class="btn btn-warning btn-sm">
+									<i class="fas fa-edit"></i>
+								</a>
+								<button
+									class="btn btn-danger btn-sm"
+									hx-delete={ fmt.Sprintf("/admin/produk/%d", p.IDProduk) }
+									hx-headers={ fmt.Sprintf(`{"X-CSRF-Token":"%s"}`, csrfToken) }
+									hx-confirm="Yakin mau didelete?"
+									hx-target="closest tr"
+									hx-swap="delete"
+								>
+									<i class="fas fa-trash"></i>
+								</button>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}

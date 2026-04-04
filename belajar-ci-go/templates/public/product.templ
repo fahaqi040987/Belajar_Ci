@@ -1,0 +1,43 @@
+package public
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ ProductPage(products []generated.ListProductsRow, customerName string, cartCount int64) {
+	@layout.PublicLayout("Products", customerName, cartCount) {
+		<h2 class="mb-4">Semua Produk</h2>
+		<div class="row">
+			for _, p := range products {
+				<div class="col-md-4 mb-4">
+					<div class="card product-card h-100">
+						if p.Gambar.Valid && p.Gambar.String != "" {
+							<img src={ "/static/upload/" + p.Gambar.String } class="card-img-top" alt={ p.NamaProduk }/>
+						} else {
+							<div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height:200px">
+								<i class="fas fa-image fa-3x"></i>
+							</div>
+						}
+						<div class="card-body">
+							<h5 class="card-title">{ p.NamaProduk }</h5>
+							<span class="badge bg-info">{ p.NamaKategori.String }</span>
+							<p class="card-text mt-2 text-primary fw-bold">{ fmt.Sprintf("Rp %d", p.Harga) }</p>
+							<p class="card-text"><small class="text-muted">{ p.Kode } | { p.Warna } | { p.Material }</small></p>
+							if p.Keterangan.Valid {
+								<p class="card-text">{ p.Keterangan.String }</p>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		if len(products) == 0 {
+			<div class="text-center py-5">
+				<p class="text-muted">Belum ada produk.</p>
+			</div>
+		}
+	}
+}
