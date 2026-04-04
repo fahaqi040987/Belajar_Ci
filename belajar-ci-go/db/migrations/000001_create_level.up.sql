@@ -1,0 +1,4 @@
+CREATE TABLE level (
+    id_level INT AUTO_INCREMENT PRIMARY KEY,
+    nama_level VARCHAR(30) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,66 @@
+package customer
+
+import (
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ ProfilePage(customer generated.GetCustomerByIDRow, customerName string, cartCount int64, csrfToken string, flash string) {
+	@layout.CustomerLayout("Profil Saya", customerName, cartCount, csrfToken) {
+		@components.FlashMessage(flash)
+		<div class="row">
+			<div class="col-md-8">
+				<!-- Profile Info -->
+				<div class="card mb-4">
+					<div class="card-header"><strong>Informasi Akun</strong></div>
+					<div class="card-body">
+						<form method="POST" action="/dashboard/profile">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-3">
+								<label class="form-label">Email</label>
+								<input type="email" class="form-control" value={ customer.Email } disabled/>
+								<small class="text-muted">Email tidak dapat diubah</small>
+							</div>
+							<div class="mb-3">
+								<label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+								<input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" value={ customer.NamaLengkap } required/>
+							</div>
+							<div class="mb-3">
+								<label for="phone" class="form-label">Nomor Telepon</label>
+								<input type="text" name="phone" id="phone" class="form-control" value={ customer.Phone } required/>
+							</div>
+							<button type="submit" class="btn btn-primary">
+								<i class="fas fa-save"></i> Simpan Perubahan
+							</button>
+						</form>
+					</div>
+				</div>
+				<!-- Password Change -->
+				<div class="card">
+					<div class="card-header"><strong>Ubah Password</strong></div>
+					<div class="card-body">
+						<form method="POST" action="/dashboard/profile/password">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-3">
+								<label for="current_password" class="form-label">Password Saat Ini</label>
+								<input type="password" name="current_password" id="current_password" class="form-control" required/>
+							</div>
+							<div class="mb-3">
+								<label for="new_password" class="form-label">Password Baru</label>
+								<input type="password" name="new_password" id="new_password" class="form-control" required/>
+							</div>
+							<div class="mb-3">
+								<label for="confirm_password" class="form-label">Konfirmasi Password Baru</label>
+								<input type="password" name="confirm_password" id="confirm_password" class="form-control" required/>
+							</div>
+							<button type="submit" class="btn btn-warning">
+								<i class="fas fa-key"></i> Ubah Password
+							</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

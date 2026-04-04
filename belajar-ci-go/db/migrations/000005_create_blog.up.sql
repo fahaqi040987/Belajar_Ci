@@ -1,0 +1,11 @@
+CREATE TABLE blog (
+    id_blog INT AUTO_INCREMENT PRIMARY KEY,
+    judul VARCHAR(100) NOT NULL,
+    tipe ENUM('baru', 'lama') NOT NULL DEFAULT 'baru',
+    gambar TEXT,
+    penulis VARCHAR(30) NOT NULL DEFAULT '',
+    status ENUM('publish', 'draft') NOT NULL DEFAULT 'draft',
+    tags TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

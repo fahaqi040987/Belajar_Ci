@@ -1,0 +1,188 @@
+package public
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ HomePage(banners []generated.Banner, categories []generated.ListCategoriesRow, flashSaleProducts []generated.ListFlashSaleProductsRow, newestProducts []generated.ListNewestProductsRow, topSellingProducts []generated.ListTopSellingProductsRow, customerName string, cartCount int64) {
+	@layout.PublicLayout("Home", customerName, cartCount) {
+		<!-- Hero Carousel -->
+		if len(banners) > 0 {
+			<div id="heroCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+				<div class="carousel-indicators">
+					for i := range banners {
+						if i == 0 {
+							<button type="button" data-bs-target="#heroCarousel" data-bs-slide-to={ fmt.Sprint(i) } class="active"></button>
+						} else {
+							<button type="button" data-bs-target="#heroCarousel" data-bs-slide-to={ fmt.Sprint(i) }></button>
+						}
+					}
+				</div>
+				<div class="carousel-inner rounded">
+					for i, b := range banners {
+						if i == 0 {
+							<div class="carousel-item active">
+								if b.Link != "" {
+									<a href={ templ.SafeURL(b.Link) }>
+										<img src={ "/static/upload/" + b.Gambar } class="d-block w-100" alt={ b.Judul } style="max-height:400px;object-fit:cover"/>
+									</a>
+								} else {
+									<img src={ "/static/upload/" + b.Gambar } class="d-block w-100" alt={ b.Judul } style="max-height:400px;object-fit:cover"/>
+								}
+								<div class="carousel-caption d-none d-md-block">
+									<h5>{ b.Judul }</h5>
+								</div>
+							</div>
+						} else {
+							<div class="carousel-item">
+								if b.Link != "" {
+									<a href={ templ.SafeURL(b.Link) }>
+										<img src={ "/static/upload/" + b.Gambar } class="d-block w-100" alt={ b.Judul } style="max-height:400px;object-fit:cover"/>
+									</a>
+								} else {
+									<img src={ "/static/upload/" + b.Gambar } class="d-block w-100" alt={ b.Judul } style="max-height:400px;object-fit:cover"/>
+								}
+								<div class="carousel-caption d-none d-md-block">
+									<h5>{ b.Judul }</h5>
+								</div>
+							</div>
+						}
+					}
+				</div>
+				<button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+					<span class="carousel-control-prev-icon"></span>
+				</button>
+				<button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+					<span class="carousel-control-next-icon"></span>
+				</button>
+			</div>
+		} else {
+			<div class="p-4 mb-4 bg-light rounded-3">
+				<div class="container-fluid py-3">
+					<h1 class="display-5 fw-bold">Selamat Datang di BelajarShop</h1>
+					<p class="col-md-8 fs-4">Temukan produk terbaik dengan harga terjangkau.</p>
+					<a href="/search" class="btn btn-primary btn-lg">Mulai Belanja</a>
+				</div>
+			</div>
+		}
+
+		<!-- Category Grid -->
+		if len(categories) > 0 {
+			<section class="mb-5">
+				<h4 class="mb-3"><i class="fas fa-th-large"></i> Kategori</h4>
+				<div class="row">
+					for _, c := range categories {
+						<div class="col-6 col-md-3 col-lg-2 mb-3">
+							<a href={ templ.SafeURL(fmt.Sprintf("/search?category_id=%d", c.IDKategori)) } class="text-decoration-none">
+								<div class="card text-center h-100 shadow-sm">
+									<div class="card-body py-3">
+										<i class="fas fa-tag fa-2x text-primary mb-2"></i>
+										<h6 class="card-title mb-0 small">{ c.NamaKategori }</h6>
+									</div>
+								</div>
+							</a>
+						</div>
+					}
+				</div>
+			</section>
+		}
+
+		<!-- Flash Sale -->
+		if len(flashSaleProducts) > 0 {
+			<section class="mb-5">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h4 class="mb-0"><i class="fas fa-bolt text-warning"></i> Flash Sale</h4>
+					<a href="/search" class="btn btn-outline-danger btn-sm">Lihat Semua</a>
+				</div>
+				<div class="row">
+					for _, p := range flashSaleProducts {
+						<div class="col-6 col-md-3 mb-4">
+							<div class="card product-card h-100 shadow-sm border-danger">
+								if p.Gambar.Valid && p.Gambar.String != "" {
+									<img src={ "/static/upload/" + p.Gambar.String } class="card-img-top" alt={ p.NamaProduk } style="height:200px;object-fit:cover"/>
+								} else {
+									<div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height:200px">
+										<i class="fas fa-image fa-3x"></i>
+									</div>
+								}
+								<div class="card-body d-flex flex-column">
+									<h6 class="card-title">
+										<a href={ templ.SafeURL("/product/" + p.Slug) } class="text-decoration-none text-dark">{ p.NamaProduk }</a>
+									</h6>
+									<div class="mb-1">
+										<span class="text-decoration-line-through text-muted small">{ fmt.Sprintf("Rp %d", p.Harga) }</span>
+									</div>
+									<p class="card-text text-danger fw-bold mb-1">
+										if p.FlashSalePrice.Valid {
+											{ fmt.Sprintf("Rp %d", p.FlashSalePrice.Int32) }
+										}
+									</p>
+									<div class="mt-auto">
+										<small class="text-muted">Terjual { fmt.Sprint(p.SoldCount) }</small>
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+			</section>
+		}
+
+		<!-- Newest Products -->
+		if len(newestProducts) > 0 {
+			<section class="mb-5">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h4 class="mb-0"><i class="fas fa-clock"></i> Produk Terbaru</h4>
+					<a href="/search" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
+				</div>
+				<div class="row">
+					for _, p := range newestProducts {
+						<div class="col-6 col-md-3 mb-4">
+							@components.ProductCard(components.ProductCardData{
+								Slug:       p.Slug,
+								NamaProduk: p.NamaProduk,
+								Harga:      p.Harga,
+								Gambar:     p.Gambar.String,
+								RatingAvg:  p.RatingAvg,
+								SoldCount:  p.SoldCount,
+							})
+						</div>
+					}
+				</div>
+			</section>
+		}
+
+		<!-- Top Selling -->
+		if len(topSellingProducts) > 0 {
+			<section class="mb-5">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h4 class="mb-0"><i class="fas fa-fire text-danger"></i> Terlaris</h4>
+					<a href="/search" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
+				</div>
+				<div class="row">
+					for _, p := range topSellingProducts {
+						<div class="col-6 col-md-3 mb-4">
+							@components.ProductCard(components.ProductCardData{
+								Slug:       p.Slug,
+								NamaProduk: p.NamaProduk,
+								Harga:      p.Harga,
+								Gambar:     p.Gambar.String,
+								RatingAvg:  p.RatingAvg,
+								SoldCount:  p.SoldCount,
+							})
+						</div>
+					}
+				</div>
+			</section>
+		}
+
+		if len(flashSaleProducts) == 0 && len(newestProducts) == 0 && len(topSellingProducts) == 0 {
+			<div class="text-center py-5">
+				<p class="text-muted">Belum ada produk.</p>
+			</div>
+		}
+	}
+}

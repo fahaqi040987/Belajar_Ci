@@ -1,0 +1,57 @@
+package public
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ PaymentPage(order generated.Order, customerName string, cartCount int64, csrfToken string) {
+	@layout.PublicLayout("Pembayaran", customerName, cartCount) {
+		<div class="row justify-content-center mt-4">
+			<div class="col-md-6">
+				<div class="card shadow">
+					<div class="card-body text-center">
+						<h4 class="mb-3"><i class="fas fa-money-bill-wave"></i> Pembayaran</h4>
+						<p class="text-muted">Kode Pesanan: <strong>{ order.OrderCode }</strong></p>
+						<h3 class="text-primary mb-4">{ fmt.Sprintf("Rp %d", order.Total) }</h3>
+						if order.PaymentMethod == "bank_transfer" {
+							<div class="alert alert-info text-start">
+								<h6>Transfer ke Virtual Account:</h6>
+								<p class="fs-5 fw-bold text-center mb-2">8800-1234-5678-9012</p>
+								<p class="small mb-1">Bank: BCA Virtual Account</p>
+								<hr/>
+								<p class="small mb-1"><strong>Petunjuk:</strong></p>
+								<ol class="small">
+									<li>Buka aplikasi m-Banking atau ATM</li>
+									<li>Pilih menu Transfer ke Virtual Account</li>
+									<li>Masukkan nomor VA di atas</li>
+									<li>Pastikan nominal sesuai</li>
+									<li>Konfirmasi pembayaran</li>
+								</ol>
+							</div>
+							<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/payment/%s/confirm", order.OrderCode)) }>
+								<input type="hidden" name="_csrf" value={ csrfToken }/>
+								<button type="submit" class="btn btn-primary btn-lg w-100">
+									<i class="fas fa-check-circle"></i> Konfirmasi Pembayaran
+								</button>
+							</form>
+						} else {
+							<div class="alert alert-info">
+								<p>Pembayaran melalui E-Wallet</p>
+								<p class="small text-muted">Klik tombol di bawah untuk melanjutkan pembayaran.</p>
+							</div>
+							<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/payment/%s/confirm", order.OrderCode)) }>
+								<input type="hidden" name="_csrf" value={ csrfToken }/>
+								<button type="submit" class="btn btn-success btn-lg w-100">
+									<i class="fas fa-wallet"></i> Bayar Sekarang
+								</button>
+							</form>
+						}
+						<a href="/dashboard/orders" class="btn btn-outline-secondary mt-3">Lihat Pesanan Saya</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

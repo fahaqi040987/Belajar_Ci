@@ -1,0 +1,37 @@
+package admin
+
+import "github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+
+templ HomePage(username string, csrfToken string) {
+	@layout.AdminLayout("Dashboard", username, csrfToken) {
+		<div class="row">
+			<div class="col-md-4">
+				<div class="card text-white bg-primary mb-3">
+					<div class="card-body">
+						<h5 class="card-title"><i class="fas fa-box"></i> Produk</h5>
+						<p class="card-text">Kelola data produk</p>
+						<a href="/admin/produk" class="btn btn-light btn-sm">Lihat</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card text-white bg-success mb-3">
+					<div class="card-body">
+						<h5 class="card-title"><i class="fas fa-tags"></i> Kategori</h5>
+						<p class="card-text">Kelola kategori produk</p>
+						<a href="/admin/kategori" class="btn btn-light btn-sm">Lihat</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card text-white bg-info mb-3">
+					<div class="card-body">
+						<h5 class="card-title"><i class="fas fa-users"></i> User</h5>
+						<p class="card-text">Kelola data user</p>
+						<a href="/admin/user" class="btn btn-light btn-sm">Lihat</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

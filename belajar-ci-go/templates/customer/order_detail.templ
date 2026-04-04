@@ -1,0 +1,110 @@
+package customer
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ OrderDetailPage(order generated.Order, items []generated.GetOrderItemsRow, customerName string, cartCount int64, csrfToken string) {
+	@layout.CustomerLayout("Detail Pesanan", customerName, cartCount, csrfToken) {
+		<div class="card mb-4">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<strong>Pesanan #{ order.OrderCode }</strong>
+				@orderStatusBadge(order.Status)
+			</div>
+			<div class="card-body">
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<p class="mb-1"><strong>Tanggal Pesanan:</strong> { order.CreatedAt.Format("02 Jan 2006 15:04") }</p>
+						<p class="mb-1"><strong>Metode Pembayaran:</strong> { order.PaymentMethod }</p>
+						<p class="mb-1"><strong>Metode Pengiriman:</strong> { order.ShippingMethod }</p>
+					</div>
+					<div class="col-md-6">
+						if order.PaidAt.Valid {
+							<p class="mb-1"><strong>Dibayar:</strong> { order.PaidAt.Time.Format("02 Jan 2006 15:04") }</p>
+						}
+						if order.ShippedAt.Valid {
+							<p class="mb-1"><strong>Dikirim:</strong> { order.ShippedAt.Time.Format("02 Jan 2006 15:04") }</p>
+						}
+						if order.DeliveredAt.Valid {
+							<p class="mb-1"><strong>Diterima:</strong> { order.DeliveredAt.Time.Format("02 Jan 2006 15:04") }</p>
+						}
+					</div>
+				</div>
+				<!-- Address -->
+				<div class="mb-3">
+					<h6>Alamat Pengiriman</h6>
+					<p class="text-muted mb-0">{ order.AddressSnapshot }</p>
+				</div>
+			</div>
+		</div>
+		<!-- Items -->
+		<div class="card mb-4">
+			<div class="card-header"><strong>Daftar Produk</strong></div>
+			<div class="table-responsive">
+				<table class="table mb-0">
+					<thead class="table-light">
+						<tr>
+							<th>Produk</th>
+							<th>Harga</th>
+							<th>Qty</th>
+							<th>Subtotal</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, item := range items {
+							<tr>
+								<td>
+									<div class="d-flex align-items-center">
+										if item.Gambar.Valid && item.Gambar.String != "" {
+											<img src={ "/static/upload/" + item.Gambar.String } style="width:50px;height:50px;object-fit:cover" class="me-2 rounded" alt={ item.NamaProduk }/>
+										}
+										{ item.NamaProduk }
+									</div>
+								</td>
+								<td>{ fmt.Sprintf("Rp %d", item.Harga) }</td>
+								<td>{ fmt.Sprint(item.Qty) }</td>
+								<td>{ fmt.Sprintf("Rp %d", item.Subtotal) }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<!-- Cost Breakdown -->
+		<div class="card">
+			<div class="card-body">
+				<div class="row justify-content-end">
+					<div class="col-md-4">
+						<div class="d-flex justify-content-between mb-1">
+							<span>Subtotal</span>
+							<span>{ fmt.Sprintf("Rp %d", order.Subtotal) }</span>
+						</div>
+						<div class="d-flex justify-content-between mb-1">
+							<span>Ongkos Kirim</span>
+							<span>{ fmt.Sprintf("Rp %d", order.ShippingCost) }</span>
+						</div>
+						if order.Discount > 0 {
+							<div class="d-flex justify-content-between mb-1 text-danger">
+								<span>Diskon</span>
+								<span>-{ fmt.Sprintf("Rp %d", order.Discount) }</span>
+							</div>
+						}
+						<hr/>
+						<div class="d-flex justify-content-between fw-bold">
+							<span>Total</span>
+							<span>{ fmt.Sprintf("Rp %d", order.Total) }</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="mt-3">
+			<a href="/dashboard/orders" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+			if order.Status == generated.OrdersStatusPendingPayment {
+				<a href={ templ.SafeURL(fmt.Sprintf("/payment/%s", order.OrderCode)) } class="btn btn-primary">Bayar Sekarang</a>
+			}
+		</div>
+	}
+}

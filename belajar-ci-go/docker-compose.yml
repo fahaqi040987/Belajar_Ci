@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_DATABASE: ${DB_NAME:-belajar_ci}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./db/migrations:/migrations
+    command:
+      [
+        "-path", "/migrations",
+        "-database", "mysql://${DB_USER:-root}:${DB_PASSWORD:-secret}@tcp(mysql:3306)/${DB_NAME:-belajar_ci}",
+        "up"
+      ]
+
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${SERVER_PORT:-8800}:8800"
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+    volumes:
+      - upload_data:/app/static/upload
+
+volumes:
+  mysql_data:
+  upload_data:

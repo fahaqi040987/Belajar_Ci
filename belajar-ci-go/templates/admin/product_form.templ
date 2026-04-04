@@ -1,0 +1,198 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ ProductFormPage(title string, action string, product *generated.GetProductRow, categories []generated.ListCategoriesRow, username string, csrfToken string, flash string) {
+	@layout.AdminLayout(title, username, csrfToken) {
+		@components.FlashMessage(flash)
+		<div class="row">
+			<div class="col-md-8">
+				<div class="card">
+					<div class="card-body">
+						<form method="POST" action={ templ.SafeURL(action) } enctype="multipart/form-data">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-3">
+								<label class="form-label">Kategori</label>
+								<select name="id_kategori" class="form-select" required>
+									<option value="">-- Pilih Kategori --</option>
+									for _, c := range categories {
+										if product != nil && product.IDKategori == c.IDKategori {
+											<option value={ fmt.Sprint(c.IDKategori) } selected>{ c.NamaKategori }</option>
+										} else {
+											<option value={ fmt.Sprint(c.IDKategori) }>{ c.NamaKategori }</option>
+										}
+									}
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Nama Produk</label>
+								if product != nil {
+									<input type="text" name="nama_produk" class="form-control" value={ product.NamaProduk } required/>
+								} else {
+									<input type="text" name="nama_produk" class="form-control" required/>
+								}
+							</div>
+							<div class="row">
+								<div class="col-md-6 mb-3">
+									<label class="form-label">Kode</label>
+									if product != nil {
+										<input type="text" name="kode" class="form-control" value={ product.Kode }/>
+									} else {
+										<input type="text" name="kode" class="form-control"/>
+									}
+								</div>
+								<div class="col-md-6 mb-3">
+									<label class="form-label">Slug</label>
+									if product != nil {
+										<input type="text" name="slug" class="form-control" value={ product.Slug }/>
+									} else {
+										<input type="text" name="slug" class="form-control"/>
+									}
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Harga</label>
+									if product != nil {
+										<input type="number" name="harga" class="form-control" value={ fmt.Sprint(product.Harga) }/>
+									} else {
+										<input type="number" name="harga" class="form-control" value="0"/>
+									}
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Stok</label>
+									if product != nil {
+										<input type="number" name="stok" class="form-control" value={ fmt.Sprint(product.Stok) }/>
+									} else {
+										<input type="number" name="stok" class="form-control" value="0"/>
+									}
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Berat (gram)</label>
+									if product != nil {
+										<input type="number" name="berat_gram" class="form-control" value={ fmt.Sprint(product.BeratGram) }/>
+									} else {
+										<input type="number" name="berat_gram" class="form-control" value="0"/>
+									}
+								</div>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Brand</label>
+								if product != nil {
+									<input type="text" name="brand" class="form-control" value={ product.Brand }/>
+								} else {
+									<input type="text" name="brand" class="form-control"/>
+								}
+							</div>
+							<div class="row">
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Dimensi</label>
+									if product != nil {
+										<input type="text" name="dimensi" class="form-control" value={ product.Dimensi }/>
+									} else {
+										<input type="text" name="dimensi" class="form-control"/>
+									}
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Warna</label>
+									if product != nil {
+										<input type="text" name="warna" class="form-control" value={ product.Warna }/>
+									} else {
+										<input type="text" name="warna" class="form-control"/>
+									}
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label">Material</label>
+									if product != nil {
+										<input type="text" name="material" class="form-control" value={ product.Material }/>
+									} else {
+										<input type="text" name="material" class="form-control"/>
+									}
+								</div>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Keterangan</label>
+								if product != nil {
+									<textarea name="keterangan" class="form-control" rows="3">{ product.Keterangan.String }</textarea>
+								} else {
+									<textarea name="keterangan" class="form-control" rows="3"></textarea>
+								}
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Gambar</label>
+								if product != nil && product.Gambar.Valid && product.Gambar.String != "" {
+									<div class="mb-2">
+										<img src={ "/static/upload/" + product.Gambar.String } style="max-height:100px" alt="current"/>
+									</div>
+									<small class="text-muted">Pilih file baru untuk mengganti gambar</small>
+								}
+								<input type="file" name="gambar" class="form-control" accept="image/*"/>
+							</div>
+							<!-- Flash Sale Section -->
+							<div class="card mb-3">
+								<div class="card-header">
+									<div class="form-check">
+										if product != nil && product.IsFlashSale {
+											<input class="form-check-input" type="checkbox" name="is_flash_sale" value="1" id="is_flash_sale" checked
+												onchange="document.getElementById('flash-sale-fields').style.display = this.checked ? 'block' : 'none'"/>
+										} else {
+											<input class="form-check-input" type="checkbox" name="is_flash_sale" value="1" id="is_flash_sale"
+												onchange="document.getElementById('flash-sale-fields').style.display = this.checked ? 'block' : 'none'"/>
+										}
+										<label class="form-check-label fw-bold" for="is_flash_sale">
+											<i class="fas fa-bolt text-warning"></i> Flash Sale
+										</label>
+									</div>
+								</div>
+								if product != nil && product.IsFlashSale {
+									<div class="card-body" id="flash-sale-fields" style="display:block">
+										<div class="row">
+											<div class="col-md-6 mb-3">
+												<label class="form-label">Harga Flash Sale</label>
+												<input type="number" name="flash_sale_price" class="form-control" value={ fmt.Sprint(product.FlashSalePrice.Int32) }/>
+											</div>
+											<div class="col-md-6 mb-3">
+												<label class="form-label">Berakhir Pada</label>
+												if product.FlashSaleEnd.Valid {
+													<input type="datetime-local" name="flash_sale_end" class="form-control" value={ product.FlashSaleEnd.Time.Format("2006-01-02T15:04") }/>
+												} else {
+													<input type="datetime-local" name="flash_sale_end" class="form-control"/>
+												}
+											</div>
+										</div>
+									</div>
+								} else {
+									<div class="card-body" id="flash-sale-fields" style="display:none">
+										<div class="row">
+											<div class="col-md-6 mb-3">
+												<label class="form-label">Harga Flash Sale</label>
+												<input type="number" name="flash_sale_price" class="form-control" value="0"/>
+											</div>
+											<div class="col-md-6 mb-3">
+												<label class="form-label">Berakhir Pada</label>
+												<input type="datetime-local" name="flash_sale_end" class="form-control"/>
+											</div>
+										</div>
+									</div>
+								}
+							</div>
+							<button type="submit" class="btn btn-primary">
+								if product != nil {
+									<i class="fas fa-save"></i> Update
+								} else {
+									<i class="fas fa-plus"></i> Simpan
+								}
+							</button>
+							<a href="/admin/produk" class="btn btn-secondary">Batal</a>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

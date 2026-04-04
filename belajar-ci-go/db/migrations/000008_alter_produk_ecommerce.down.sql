@@ -1,0 +1,13 @@
+ALTER TABLE produk
+  DROP INDEX idx_produk_slug,
+  DROP INDEX ft_produk_nama,
+  DROP COLUMN flash_sale_end,
+  DROP COLUMN flash_sale_price,
+  DROP COLUMN is_flash_sale,
+  DROP COLUMN sold_count,
+  DROP COLUMN rating_count,
+  DROP COLUMN rating_avg,
+  DROP COLUMN slug,
+  DROP COLUMN brand,
+  DROP COLUMN berat_gram,
+  DROP COLUMN stok;

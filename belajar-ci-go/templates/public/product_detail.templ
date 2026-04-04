@@ -1,0 +1,125 @@
+package public
+
+import (
+	"fmt"
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/components"
+)
+
+templ ProductDetailPage(product generated.GetProductBySlugRow, images []generated.ProductImage, reviews []generated.ListReviewsByProductRow, customerName string, cartCount int64, csrfToken string) {
+	@layout.PublicLayout(product.NamaProduk, customerName, cartCount) {
+		<div class="row mt-4">
+			<!-- Image Gallery -->
+			<div class="col-md-5">
+				<div class="card mb-3">
+					if product.Gambar.Valid && product.Gambar.String != "" {
+						<img id="mainImage" src={ "/static/upload/" + product.Gambar.String } class="card-img-top" alt={ product.NamaProduk } style="max-height:400px;object-fit:contain"/>
+					} else {
+						<div id="mainImage" class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height:400px">
+							<i class="fas fa-image fa-5x"></i>
+						</div>
+					}
+				</div>
+				if len(images) > 0 {
+					<div class="row g-2">
+						for _, img := range images {
+							<div class="col-3">
+								<img
+									src={ "/static/upload/" + img.Filename }
+									class="img-thumbnail"
+									alt="thumbnail"
+									style="height:80px;width:100%;object-fit:cover;cursor:pointer"
+									onclick={ templ.ComponentScript{Call: fmt.Sprintf("document.getElementById('mainImage').src='/static/upload/%s'", img.Filename)} }
+								/>
+							</div>
+						}
+					</div>
+				}
+			</div>
+			<!-- Product Info -->
+			<div class="col-md-7">
+				<h3>{ product.NamaProduk }</h3>
+				if product.NamaKategori.Valid {
+					<span class="badge bg-secondary mb-2">{ product.NamaKategori.String }</span>
+				}
+				<div class="mb-3">
+					if product.IsFlashSale && product.FlashSalePrice.Valid {
+						<span class="text-decoration-line-through text-muted me-2">{ fmt.Sprintf("Rp %d", product.Harga) }</span>
+						<span class="fs-4 text-danger fw-bold">{ fmt.Sprintf("Rp %d", product.FlashSalePrice.Int32) }</span>
+						<span class="badge bg-danger ms-2">Flash Sale</span>
+					} else {
+						<span class="fs-4 text-primary fw-bold">{ fmt.Sprintf("Rp %d", product.Harga) }</span>
+					}
+				</div>
+				<div class="mb-3">
+					@components.StarRating(product.RatingAvg)
+					<span class="text-muted ms-2">({ fmt.Sprint(product.RatingCount) } ulasan)</span>
+					<span class="text-muted ms-3">Terjual { fmt.Sprint(product.SoldCount) }</span>
+				</div>
+				<table class="table table-sm">
+					<tbody>
+						<tr><td class="text-muted" style="width:120px">Stok</td><td>{ fmt.Sprint(product.Stok) }</td></tr>
+						if product.Brand != "" {
+							<tr><td class="text-muted">Brand</td><td>{ product.Brand }</td></tr>
+						}
+						if product.Dimensi != "" {
+							<tr><td class="text-muted">Dimensi</td><td>{ product.Dimensi }</td></tr>
+						}
+						if product.Warna != "" {
+							<tr><td class="text-muted">Warna</td><td>{ product.Warna }</td></tr>
+						}
+						if product.Material != "" {
+							<tr><td class="text-muted">Material</td><td>{ product.Material }</td></tr>
+						}
+					</tbody>
+				</table>
+				if product.Keterangan.Valid && product.Keterangan.String != "" {
+					<div class="mb-3">
+						<h6>Deskripsi</h6>
+						<p>{ product.Keterangan.String }</p>
+					</div>
+				}
+				if product.Stok > 0 {
+					<form method="POST" action="/cart/add" class="d-flex align-items-center gap-2">
+						<input type="hidden" name="_csrf" value={ csrfToken }/>
+						<input type="hidden" name="id_produk" value={ fmt.Sprint(product.IDProduk) }/>
+						<label class="form-label mb-0">Jumlah:</label>
+						<input type="number" name="qty" value="1" min="1" max={ fmt.Sprint(product.Stok) } class="form-control" style="width:80px"/>
+						<button type="submit" class="btn btn-primary">
+							<i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+						</button>
+					</form>
+				} else {
+					<button class="btn btn-secondary" disabled>Stok Habis</button>
+				}
+			</div>
+		</div>
+
+		<!-- Reviews -->
+		<div class="mt-5">
+			<h4>Ulasan Produk</h4>
+			<hr/>
+			if len(reviews) == 0 {
+				<p class="text-muted">Belum ada ulasan untuk produk ini.</p>
+			} else {
+				for _, r := range reviews {
+					<div class="card mb-3">
+						<div class="card-body">
+							<div class="d-flex justify-content-between">
+								<strong>{ r.NamaLengkap }</strong>
+								<small class="text-muted">{ r.CreatedAt.Format("02 Jan 2006") }</small>
+							</div>
+							<div class="mb-2">
+								@components.StarRating(fmt.Sprint(r.Rating))
+							</div>
+							if r.Komentar.Valid && r.Komentar.String != "" {
+								<p class="mb-0">{ r.Komentar.String }</p>
+							}
+						</div>
+					</div>
+				}
+			}
+		</div>
+	}
+}

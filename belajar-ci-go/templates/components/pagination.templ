@@ -1,0 +1,65 @@
+package components
+
+import "fmt"
+
+templ Pagination(currentPage, totalPages int, baseURL string) {
+	if totalPages > 1 {
+		<nav aria-label="Page navigation">
+			<ul class="pagination justify-content-center">
+				if currentPage > 1 {
+					<li class="page-item">
+						<a class="page-link" href={ templ.SafeURL(fmt.Sprintf("%s&page=%d", baseURL, currentPage-1)) }>
+							<i class="fas fa-chevron-left"></i> Prev
+						</a>
+					</li>
+				} else {
+					<li class="page-item disabled">
+						<span class="page-link"><i class="fas fa-chevron-left"></i> Prev</span>
+					</li>
+				}
+				for _, p := range paginationRange(currentPage, totalPages) {
+					if p == currentPage {
+						<li class="page-item active">
+							<span class="page-link">{ fmt.Sprint(p) }</span>
+						</li>
+					} else {
+						<li class="page-item">
+							<a class="page-link" href={ templ.SafeURL(fmt.Sprintf("%s&page=%d", baseURL, p)) }>{ fmt.Sprint(p) }</a>
+						</li>
+					}
+				}
+				if currentPage < totalPages {
+					<li class="page-item">
+						<a class="page-link" href={ templ.SafeURL(fmt.Sprintf("%s&page=%d", baseURL, currentPage+1)) }>
+							Next <i class="fas fa-chevron-right"></i>
+						</a>
+					</li>
+				} else {
+					<li class="page-item disabled">
+						<span class="page-link">Next <i class="fas fa-chevron-right"></i></span>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
+}
+
+func paginationRange(current, total int) []int {
+	start := current - 2
+	if start < 1 {
+		start = 1
+	}
+	end := start + 4
+	if end > total {
+		end = total
+		start = end - 4
+		if start < 1 {
+			start = 1
+		}
+	}
+	pages := make([]int, 0, end-start+1)
+	for i := start; i <= end; i++ {
+		pages = append(pages, i)
+	}
+	return pages
+}

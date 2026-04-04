@@ -1,0 +1,24 @@
+package public
+
+import "github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+
+templ AboutPage(customerName string, cartCount int64) {
+	@layout.PublicLayout("About", customerName, cartCount) {
+		<h2>About Us</h2>
+		<div class="row mt-4">
+			<div class="col-md-8">
+				<p>Belajar CI Go adalah proyek pembelajaran untuk memahami pengembangan web menggunakan Go (Golang).</p>
+				<p>Proyek ini menggunakan teknologi:</p>
+				<ul>
+					<li><strong>Go</strong> - Bahasa pemrograman utama</li>
+					<li><strong>Echo</strong> - HTTP framework</li>
+					<li><strong>Templ</strong> - Type-safe HTML templates</li>
+					<li><strong>HTMX</strong> - Frontend interactivity</li>
+					<li><strong>MySQL</strong> - Database</li>
+					<li><strong>sqlc</strong> - Type-safe SQL</li>
+					<li><strong>Docker</strong> - Containerization</li>
+				</ul>
+			</div>
+		</div>
+	}
+}

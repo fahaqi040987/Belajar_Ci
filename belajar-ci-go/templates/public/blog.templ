@@ -1,0 +1,40 @@
+package public
+
+import (
+	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
+	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
+)
+
+templ BlogPage(blogs []generated.Blog, customerName string, cartCount int64) {
+	@layout.PublicLayout("Blog", customerName, cartCount) {
+		<h2 class="mb-4">Blog</h2>
+		<div class="row">
+			for _, b := range blogs {
+				<div class="col-md-6 mb-4">
+					<div class="card h-100">
+						if b.Gambar.Valid && b.Gambar.String != "" {
+							<img src={ "/static/upload/" + b.Gambar.String } class="card-img-top" alt={ b.Judul }/>
+						}
+						<div class="card-body">
+							<h5 class="card-title">{ b.Judul }</h5>
+							<p class="card-text">
+								<small class="text-muted">
+									Oleh { b.Penulis } | { b.CreatedAt.Format("02 Jan 2006") }
+								</small>
+							</p>
+							if b.Tags.Valid {
+								<p><small class="text-muted">Tags: { b.Tags.String }</small></p>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		if len(blogs) == 0 {
+			<div class="text-center py-5">
+				<p class="text-muted">Belum ada artikel.</p>
+			</div>
+		}
+	}
+}
