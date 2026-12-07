@@ -2,15 +2,18 @@ package public
 
 import (
 	"fmt"
+
 	"github.com/fajarardhihaqi/belajar-ci-go/db/generated"
 	"github.com/fajarardhihaqi/belajar-ci-go/templates/layout"
 )
 
-templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Address, subtotal int32, customerName string, cartCount int64, csrfToken string) {
+templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Address, subtotal int64, customerName string, cartCount int64, csrfToken string, checkoutToken string) {
 	@layout.PublicLayout("Checkout", customerName, cartCount) {
 		<h3 class="mt-4 mb-3"><i class="fas fa-credit-card"></i> Checkout</h3>
-		<form method="POST" action="/checkout">
+		<form method="POST" action="/checkout" id="checkout-form">
 			<input type="hidden" name="_csrf" value={ csrfToken }/>
+			<input type="hidden" name="checkout_token" value={ checkoutToken }/>
+			<input type="hidden" name="payment_method" value="snap"/>
 			<div class="row">
 				<div class="col-md-8">
 					<!-- Address -->
@@ -44,15 +47,15 @@ templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Addr
 						<div class="card-header"><strong>Metode Pengiriman</strong></div>
 						<div class="card-body">
 							<div class="form-check mb-2">
-								<input class="form-check-input" type="radio" name="shipping_method" value="reguler" id="ship-reguler" checked/>
+								<input class="form-check-input shipping-option" type="radio" name="shipping_method" value="reguler" id="ship-reguler" data-cost="15000" checked/>
 								<label class="form-check-label" for="ship-reguler">
 									Reguler (3-5 hari) - <strong>Rp 15.000</strong>
 								</label>
 							</div>
 							<div class="form-check">
-								<input class="form-check-input" type="radio" name="shipping_method" value="express" id="ship-express"/>
+								<input class="form-check-input shipping-option" type="radio" name="shipping_method" value="express" id="ship-express" data-cost="25000"/>
 								<label class="form-check-label" for="ship-express">
-									Express (1-2 hari) - <strong>Rp 30.000</strong>
+									Express (1-2 hari) - <strong>Rp 25.000</strong>
 								</label>
 							</div>
 						</div>
@@ -61,18 +64,11 @@ templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Addr
 					<div class="card mb-3">
 						<div class="card-header"><strong>Metode Pembayaran</strong></div>
 						<div class="card-body">
-							<div class="form-check mb-2">
-								<input class="form-check-input" type="radio" name="payment_method" value="bank_transfer" id="pay-bank" checked/>
-								<label class="form-check-label" for="pay-bank">
-									<i class="fas fa-university"></i> Bank Transfer
-								</label>
-							</div>
-							<div class="form-check">
-								<input class="form-check-input" type="radio" name="payment_method" value="e_wallet" id="pay-ewallet"/>
-								<label class="form-check-label" for="pay-ewallet">
-									<i class="fas fa-wallet"></i> E-Wallet
-								</label>
-							</div>
+							<p class="mb-1">
+								<i class="fas fa-shield-alt"></i> Pembayaran online via <strong>Midtrans</strong>
+								(transfer bank, e-wallet, kartu, QRIS).
+							</p>
+							<small class="text-muted">Anda akan diarahkan ke halaman pembayaran setelah pesanan dibuat.</small>
 						</div>
 					</div>
 				</div>
@@ -84,8 +80,14 @@ templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Addr
 							for _, item := range items {
 								<div class="d-flex justify-content-between mb-1">
 									<small>{ item.NamaProduk } x{ fmt.Sprint(item.Qty) }</small>
-									<small>{ fmt.Sprintf("Rp %d", item.Harga * item.Qty) }</small>
+									<small>{ fmt.Sprintf("Rp %d", item.Harga*int64(item.Qty)) }</small>
 								</div>
+								if int64(item.HargaNormal) > item.Harga {
+									<div class="d-flex justify-content-between mb-1">
+										<small class="text-success">Harga flash sale</small>
+										<small class="text-muted text-decoration-line-through">{ fmt.Sprintf("Rp %d", item.HargaNormal) }</small>
+									</div>
+								}
 							}
 							<hr/>
 							<div class="d-flex justify-content-between mb-1">
@@ -101,7 +103,7 @@ templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Addr
 								<span>Total</span>
 								<span id="total-display">{ fmt.Sprintf("Rp %d", subtotal+15000) }</span>
 							</div>
-							<button type="submit" class="btn btn-primary w-100 mt-3">
+							<button type="submit" class="btn btn-primary w-100 mt-3" id="checkout-submit">
 								<i class="fas fa-check"></i> Buat Pesanan
 							</button>
 						</div>
@@ -109,5 +111,28 @@ templ CheckoutPage(items []generated.GetCartItemsRow, addresses []generated.Addr
 				</div>
 			</div>
 		</form>
+		<script>
+			(function () {
+				var base = parseInt({ fmt.Sprintf("%d", subtotal) }, 10);
+				var display = document.getElementById('shipping-display');
+				var totalEl = document.getElementById('total-display');
+				function formatRupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+				function recompute() {
+					var selected = document.querySelector('.shipping-option:checked');
+					var cost = selected ? parseInt(selected.getAttribute('data-cost'), 10) : 0;
+					display.textContent = formatRupiah(cost);
+					totalEl.textContent = formatRupiah(base + cost);
+				}
+				Array.prototype.forEach.call(document.querySelectorAll('.shipping-option'), function (el) {
+					el.addEventListener('change', recompute);
+				});
+				document.getElementById('checkout-form').addEventListener('submit', function () {
+					var btn = document.getElementById('checkout-submit');
+					btn.disabled = true;
+					btn.innerHTML = 'Memproses...';
+				});
+				recompute();
+			})();
+		</script>
 	}
 }

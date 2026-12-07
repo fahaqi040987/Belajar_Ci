@@ -28,7 +28,6 @@ func (s *SearchService) Search(ctx context.Context, params SearchParams) ([]gene
 
 	results, err := s.queries.SearchProducts(ctx, generated.SearchProductsParams{
 		SearchTerm:   params.SearchTerm,
-		SearchTerm_2: params.SearchTerm,
 		CategoryID:   params.CategoryID,
 		MinPrice:     params.MinPrice,
 		MaxPrice:     params.MaxPrice,
@@ -41,7 +40,6 @@ func (s *SearchService) Search(ctx context.Context, params SearchParams) ([]gene
 
 	total, err := s.queries.CountSearchProducts(ctx, generated.CountSearchProductsParams{
 		SearchTerm:   params.SearchTerm,
-		SearchTerm_2: params.SearchTerm,
 		CategoryID:   params.CategoryID,
 		MinPrice:     params.MinPrice,
 		MaxPrice:     params.MaxPrice,

@@ -17,6 +17,7 @@ import (
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/config"
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/database"
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/handler"
+	"github.com/fajarardhihaqi/belajar-ci-go/internal/payment"
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/router"
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/service"
 	"github.com/fajarardhihaqi/belajar-ci-go/internal/upload"
@@ -26,6 +27,9 @@ func main() {
 	godotenv.Load()
 
 	cfg := config.Load()
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("Konfigurasi tidak valid: %v", err)
+	}
 
 	db, err := database.Open(cfg)
 	if err != nil {
@@ -39,6 +43,7 @@ func main() {
 		Path:     "/",
 		MaxAge:   86400,
 		HttpOnly: true,
+		Secure:   cfg.CookieSecure,
 		SameSite: http.SameSiteLaxMode,
 	}
 	uploader := upload.New(cfg.UploadDir, cfg.UploadMaxSize)
@@ -58,6 +63,17 @@ func main() {
 	reviewSvc := service.NewReviewService(queries)
 	bannerSvc := service.NewBannerService(queries, uploader)
 
+	snap := payment.NewSnap(cfg.MidtransServerKey, cfg.MidtransClientKey, cfg.MidtransProduction)
+	if !snap.Enabled() {
+		log.Println("PERINGATAN: MIDTRANS_SERVER_KEY/MIDTRANS_CLIENT_KEY belum di-set — pembayaran online dinonaktifkan")
+	} else {
+		mode := "sandbox"
+		if snap.IsProduction() {
+			mode = "production"
+		}
+		log.Printf("Payment gateway Midtrans aktif (%s)", mode)
+	}
+
 	// Handlers
 	handlers := &router.Handlers{
 		PublicHome:          handler.NewPublicHomeHandler(productSvc, categorySvc, bannerSvc),
@@ -70,7 +86,7 @@ func main() {
 		CustomerAuth:        handler.NewCustomerAuthHandler(customerAuthSvc, store),
 		Cart:                handler.NewCartHandler(cartSvc, store),
 		Checkout:            handler.NewCheckoutHandler(cartSvc, addressSvc, orderSvc, store),
-		Payment:             handler.NewPaymentHandler(orderSvc, store),
+		Payment:             handler.NewPaymentHandler(orderSvc, customerAuthSvc, snap, store, cfg.BaseURL),
 		CustomerDashboard:   handler.NewCustomerDashboardHandler(orderSvc, customerAuthSvc, addressSvc, store),
 		AdminLogin:          handler.NewAdminLoginHandler(authSvc, store),
 		AdminHome:           handler.NewAdminHomeHandler(),

@@ -216,9 +216,9 @@ func CartPage(items []generated.GetCartItemsRow, customerName string, cartCount 
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var13 string
-					templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("Rp %d", item.Harga*item.Qty))
+					templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("Rp %d", item.Harga*int64(item.Qty)))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/public/cart.templ`, Line: 61, Col: 75}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/public/cart.templ`, Line: 61, Col: 80}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 					if templ_7745c5c3_Err != nil {
@@ -296,10 +296,10 @@ func CartPage(items []generated.GetCartItemsRow, customerName string, cartCount 
 	})
 }
 
-func cartTotal(items []generated.GetCartItemsRow) int32 {
-	var total int32
+func cartTotal(items []generated.GetCartItemsRow) int64 {
+	var total int64
 	for _, item := range items {
-		total += item.Harga * item.Qty
+		total += item.Harga * int64(item.Qty)
 	}
 	return total
 }

@@ -27,3 +27,25 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 *.sublime-project
 
 stitch/
+.opencode/
+
+# ── Go app (belajar-ci-go) ─────────────────────────────────
+# Secrets — jangan pernah commit kredensial asli
+.env
+.env.local
+.env.*.local
+belajar-ci-go/.env
+belajar-ci-go/.env.local
+
+# Build output
+belajar-ci-go/tmp/
+belajar-ci-go/server
+belajar-ci-go/coverage.out
+
+# Runtime uploads (pertahankan direktorinya, abaikan isinya)
+belajar-ci-go/static/upload/*
+!belajar-ci-go/static/upload/.gitkeep
+
+# Noise
+*.swp
+*.log

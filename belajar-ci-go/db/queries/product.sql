@@ -98,8 +98,11 @@ FROM produk ORDER BY created_at DESC LIMIT ?;
 SELECT id_produk, nama_produk, harga, gambar, slug, rating_avg, sold_count
 FROM produk ORDER BY sold_count DESC LIMIT ?;
 
--- name: UpdateProductStock :exec
+-- name: DecrementProductStock :execresult
 UPDATE produk SET stok = stok - ? WHERE id_produk = ? AND stok >= ?;
+
+-- name: IncrementProductStock :exec
+UPDATE produk SET stok = stok + ? WHERE id_produk = ?;
 
 -- name: UpdateProductRating :exec
 UPDATE produk SET rating_avg = ?, rating_count = ? WHERE id_produk = ?;
@@ -109,3 +112,6 @@ UPDATE produk SET sold_count = sold_count + ? WHERE id_produk = ?;
 
 -- name: UpdateFlashSale :exec
 UPDATE produk SET is_flash_sale = ?, flash_sale_price = ?, flash_sale_end = ? WHERE id_produk = ?;
+
+-- name: DecrementSoldCount :exec
+UPDATE produk SET sold_count = GREATEST(sold_count - ?, 0) WHERE id_produk = ?;

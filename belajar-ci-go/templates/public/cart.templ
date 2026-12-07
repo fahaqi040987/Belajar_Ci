@@ -58,7 +58,7 @@ templ CartPage(items []generated.GetCartItemsRow, customerName string, cartCount
 												name="qty"
 											/>
 										</td>
-										<td class="fw-bold">{ fmt.Sprintf("Rp %d", item.Harga * item.Qty) }</td>
+										<td class="fw-bold">{ fmt.Sprintf("Rp %d", item.Harga*int64(item.Qty)) }</td>
 										<td>
 											<button
 												class="btn btn-outline-danger btn-sm"
@@ -96,10 +96,10 @@ templ CartPage(items []generated.GetCartItemsRow, customerName string, cartCount
 	}
 }
 
-func cartTotal(items []generated.GetCartItemsRow) int32 {
-	var total int32
+func cartTotal(items []generated.GetCartItemsRow) int64 {
+	var total int64
 	for _, item := range items {
-		total += item.Harga * item.Qty
+		total += item.Harga * int64(item.Qty)
 	}
 	return total
 }

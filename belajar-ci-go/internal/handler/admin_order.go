@@ -48,14 +48,15 @@ func (h *AdminOrderHandler) Detail(c echo.Context) error {
 	csrfToken, _ := c.Get("csrf_token").(string)
 
 	idParam := c.Param("id")
-	id, _ := strconv.Atoi(idParam)
-
-	order, err := h.orderSvc.GetByCode(c.Request().Context(), idParam)
-	if err != nil && id > 0 {
-		// Try fetching by numeric ID using the order service
-		// GetByCode failed, so this is likely a numeric ID passed as param
+	id, err := strconv.Atoi(idParam)
+	if err != nil || id < 1 {
 		return echo.NewHTTPError(http.StatusNotFound, "Pesanan tidak ditemukan")
-	} else if err != nil {
+	}
+
+	// Route memakai numeric ID (lihat /admin/order/:id), jadi ambil by ID —
+	// bukan by order_code.
+	order, err := h.orderSvc.GetByID(c.Request().Context(), int32(id))
+	if err != nil {
 		return echo.NewHTTPError(http.StatusNotFound, "Pesanan tidak ditemukan")
 	}
 

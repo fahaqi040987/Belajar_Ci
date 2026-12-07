@@ -37,6 +37,9 @@ func Setup(e *echo.Echo, h *Handlers, store sessions.Store) {
 	// Static files
 	e.Static("/static", "static")
 
+	// Webhook payment gateway (server-to-server, tanpa CSRF, diverifikasi signature)
+	e.POST("/payment/notification", h.Payment.Notification)
+
 	// Public routes (with optional customer auth for navbar)
 	pub := e.Group("", customerMW.OptionalCustomerAuth)
 	pub.GET("/", h.PublicHome.Index)
@@ -66,7 +69,6 @@ func Setup(e *echo.Echo, h *Handlers, store sessions.Store) {
 	cust.GET("/checkout", h.Checkout.ShowCheckout)
 	cust.POST("/checkout", h.Checkout.ProcessCheckout)
 	cust.GET("/payment/:order_code", h.Payment.ShowPayment)
-	cust.POST("/payment/:order_code/confirm", h.Payment.ConfirmPayment)
 
 	// Customer dashboard
 	cust.GET("/dashboard", h.CustomerDashboard.Dashboard)

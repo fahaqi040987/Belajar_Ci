@@ -7,16 +7,10 @@ INSERT INTO order_items (order_id, id_produk, nama_produk, harga, qty, subtotal)
 VALUES (?, ?, ?, ?, ?, ?);
 
 -- name: GetOrder :one
-SELECT id, order_code, customer_id, address_snapshot, shipping_method, shipping_cost,
-       payment_method, subtotal, discount, total, status, payment_proof,
-       paid_at, shipped_at, delivered_at, notes, created_at, updated_at
-FROM orders WHERE id = ?;
+SELECT * FROM orders WHERE id = ?;
 
 -- name: GetOrderByCode :one
-SELECT id, order_code, customer_id, address_snapshot, shipping_method, shipping_cost,
-       payment_method, subtotal, discount, total, status, payment_proof,
-       paid_at, shipped_at, delivered_at, notes, created_at, updated_at
-FROM orders WHERE order_code = ?;
+SELECT * FROM orders WHERE order_code = ?;
 
 -- name: ListOrdersByCustomer :many
 SELECT id, order_code, customer_id, subtotal, shipping_cost, total, status, created_at, updated_at
@@ -50,3 +44,19 @@ UPDATE orders SET status = 'delivered', delivered_at = NOW() WHERE id = ?;
 
 -- name: CountOrdersByStatus :many
 SELECT status, COUNT(*) AS count FROM orders GROUP BY status;
+
+-- name: SetOrderPaymentInfo :exec
+UPDATE orders
+SET payment_channel = ?, snap_token = ?, snap_redirect_url = ?
+WHERE id = ?;
+
+-- name: MarkOrderPaid :execresult
+UPDATE orders
+SET status = 'paid', paid_at = NOW(), paid_amount = ?
+WHERE id = ? AND status = 'pending_payment';
+
+-- name: MarkOrderExpired :execresult
+UPDATE orders SET status = 'expired' WHERE id = ? AND status = 'pending_payment';
+
+-- name: MarkOrderCancelled :execresult
+UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending_payment';
